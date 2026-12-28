@@ -265,9 +265,19 @@
         var figure = document.createElement("figure");
         figure.className = "moment-photo";
         var img = document.createElement("img");
-        img.src = moment.photo;
         img.alt = moment.title || "صورة من حكايتنا";
         img.loading = "lazy";
+
+        // الصور الطولية بتاخد إطار وتقصّة مرتاحة، والعرضية بتاخد الكارت كله
+        function framePhoto() {
+          if (img.naturalHeight > img.naturalWidth * 1.05) {
+            figure.classList.add("is-portrait");
+          }
+        }
+        img.addEventListener("load", framePhoto);
+        img.src = moment.photo;
+        if (img.complete) framePhoto();
+
         figure.appendChild(img);
         card.appendChild(figure);
       }

@@ -423,10 +423,28 @@ img { display: block; max-width: 100%; }
 
 /* صورة جوه المحطة */
 .moment-photo {
-  margin: 18px 0 0;
+  margin: 20px 0 0;
   border-radius: 12px;
   overflow: hidden;
   background: var(--blush-soft);
+}
+
+/* صورة طولية: إطار أبيض رفيع وقصّة 4:5 والوش في النص */
+.moment-photo.is-portrait {
+  width: min(100%, 232px);
+  margin-inline: auto;
+  padding: 7px 7px 9px;
+  background: #fff;
+  border-radius: 16px;
+  box-shadow: 0 20px 36px -26px rgba(60, 40, 38, 0.7);
+}
+.moment-photo.is-portrait img {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 4 / 5;
+  object-fit: cover;
+  object-position: 50% 14%;
+  border-radius: 10px;
 }
 .moment-photo img {
   width: 100%;
