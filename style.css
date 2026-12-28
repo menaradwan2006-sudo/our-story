@@ -388,9 +388,15 @@ img { display: block; max-width: 100%; }
   overflow: hidden;
 }
 
+.moment-dates {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  margin-bottom: 10px;
+}
+
 .moment-date {
   display: inline-block;
-  margin-bottom: 10px;
   padding: 3px 12px;
   border-radius: 100px;
   background: var(--blush-soft);

@@ -225,12 +225,26 @@
       var card = document.createElement("div");
       card.className = "moment-card";
 
-      var dateText = formatDate(moment.date);
-      if (dateText) {
-        var dateEl = document.createElement("span");
-        dateEl.className = "moment-date";
-        dateEl.textContent = dateText;
-        card.appendChild(dateEl);
+      // المحطة ممكن يكون فيها أكتر من تاريخ (زي أول «بحبك» من كل واحد)
+      var dates = Array.isArray(moment.dates) && moment.dates.length
+        ? moment.dates
+        : (moment.date ? [{ date: moment.date }] : []);
+
+      if (dates.length) {
+        var datesRow = document.createElement("div");
+        datesRow.className = "moment-dates";
+
+        dates.forEach(function (item) {
+          var dateText = formatDate(item.date);
+          if (!dateText) return;
+
+          var dateEl = document.createElement("span");
+          dateEl.className = "moment-date";
+          dateEl.textContent = item.note ? dateText + " · " + item.note : dateText;
+          datesRow.appendChild(dateEl);
+        });
+
+        if (datesRow.childNodes.length) card.appendChild(datesRow);
       }
 
       if (moment.title) {
