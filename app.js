@@ -423,11 +423,6 @@
       tools.appendChild(nextBtn);
       tools.appendChild(delBtn);
       figure.appendChild(tools);
-
-      var badge = document.createElement("span");
-      badge.className = "shot-badge";
-      badge.textContent = "على الموبايل";
-      figure.appendChild(badge);
     }
 
     return figure;

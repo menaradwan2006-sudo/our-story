@@ -90,7 +90,7 @@ img { display: block; max-width: 100%; }
   background:
     radial-gradient(120% 90% at 78% 8%, #fdf3ef 0%, transparent 58%),
     radial-gradient(110% 80% at 12% 96%, #f7e8e4 0%, transparent 62%),
-    linear-gradient(178deg, #fdfaf7 0%, #fbf3ee 52%, #f7ece7 100%);
+    linear-gradient(178deg, #fdfaf7 0%, #fbf3ee 46%, #fbf6f1 100%);
 }
 
 /* صورة الغلاف (اختيارية) — لو حطيتيها في data.js بتظهر هنا */
@@ -553,6 +553,10 @@ img { display: block; max-width: 100%; }
 /* ---------- (10) الشاشات الكبيرة ---------- */
 @media (min-width: 720px) {
   body { font-size: 17px; }
+
+  .cover-inner { max-width: 720px; padding: 96px 44px 130px; }
+  .cover-names { font-size: clamp(3.4rem, 6.2vw, 5.4rem); }
+  .cover-sub { font-size: 1.05rem; }
 
   .section { padding-inline: 40px; }
 
