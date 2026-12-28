@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>حكايتنا</title>
+  <meta name="description" content="صفحة ذكريات صغيرة، فيها حكايتنا يوم بيوم.">
+  <meta name="theme-color" content="#fbf6f1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ctext y='26' font-size='26'%3E%F0%9F%A4%8D%3C/text%3E%3C/svg%3E">
+
+  <!-- خطوط عربية: أميري للعناوين، القاهرة للنص -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Amiri:ital,wght@0,400;0,700;1,400&family=Cairo:wght@300;400;600;700&display=swap" rel="stylesheet">
+
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- الغلاف -->
+  <header class="cover" id="cover">
+    <div class="cover-bg" data-cover-bg></div>
+    <div class="cover-veil"></div>
+
+    <div class="cover-inner">
+      <p class="eyebrow" data-eyebrow>قصتنا</p>
+
+      <h1 class="cover-names">
+        <span data-her>منة</span>
+        <span class="amp">&amp;</span>
+        <span data-him>اسمه</span>
+      </h1>
+
+      <div class="ornament" aria-hidden="true">
+        <svg viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+          <path d="M2 12h34"/>
+          <path d="M84 12h34"/>
+          <path d="M60 4c-3.2 3.4-7 5.2-7 8.4 0 2.2 1.7 3.6 3.6 3.6 1.5 0 2.7-.9 3.4-2.2.7 1.3 1.9 2.2 3.4 2.2 1.9 0 3.6-1.4 3.6-3.6C67 9.2 63.2 7.4 60 4Z"/>
+          <circle cx="47" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+          <circle cx="73" cy="12" r="1.6" fill="currentColor" stroke="none"/>
+        </svg>
+      </div>
+
+      <p class="cover-sub" data-subtitle>حكايتنا كلها هنا، واحدة واحدة.</p>
+      <p class="cover-date" data-cover-date></p>
+    </div>
+
+    <a class="scroll-hint" href="#counter" aria-label="انزلي تحت">
+      <span>انزلي تحت</span>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+        <path d="M12 5v13"/><path d="m6 12 6 6 6-6"/>
+      </svg>
+    </a>
+  </header>
+
+  <main>
+    <!-- عداد الأيام -->
+    <section class="counter" id="counter" aria-labelledby="counter-title">
+      <h2 class="sr-only" id="counter-title">عداد الأيام</h2>
+      <p class="counter-label" data-counter-label>مع بعض من</p>
+      <p class="counter-date" data-start-date></p>
+
+      <p class="counter-number">
+        <span data-days>0</span>
+        <span class="counter-unit" data-counter-unit>يوم</span>
+      </p>
+
+      <p class="counter-note" data-counter-note>وكل يوم بيزيد.</p>
+    </section>
+
+    <!-- الخط الزمني -->
+    <section class="section" id="timeline" aria-labelledby="timeline-title">
+      <div class="section-head">
+        <h2 class="section-title" id="timeline-title" data-timeline-title>محطات في حكايتنا</h2>
+        <p class="section-sub" data-timeline-sub>الأيام اللي غيّرت حاجة.</p>
+      </div>
+
+      <ol class="timeline" data-timeline></ol>
+    </section>
+
+    <!-- الصور -->
+    <section class="section" id="photos" aria-labelledby="photos-title">
+      <div class="section-head">
+        <h2 class="section-title" id="photos-title" data-gallery-title>صورنا</h2>
+        <p class="section-sub" data-gallery-sub>كل صورة فيها يوم.</p>
+      </div>
+
+      <div class="gallery" data-gallery></div>
+    </section>
+
+    <!-- الختام -->
+    <section class="closing" id="closing">
+      <div class="ornament ornament-sm" aria-hidden="true">
+        <svg viewBox="0 0 120 24" fill="none" stroke="currentColor" stroke-width="1.2" stroke-linecap="round">
+          <path d="M2 12h34"/><path d="M84 12h34"/>
+          <path d="M60 4c-3.2 3.4-7 5.2-7 8.4 0 2.2 1.7 3.6 3.6 3.6 1.5 0 2.7-.9 3.4-2.2.7 1.3 1.9 2.2 3.4 2.2 1.9 0 3.6-1.4 3.6-3.6C67 9.2 63.2 7.4 60 4Z"/>
+        </svg>
+      </div>
+      <p class="closing-text" data-closing-text>ولسه الحكاية في أولها.</p>
+      <p class="closing-note" data-closing-note>باقي حاجات كتير نعيشها مع بعض.</p>
+    </section>
+  </main>
+
+  <footer class="footer">
+    <p data-footer>اتعملت بحب، وبنتكبر كل يوم.</p>
+  </footer>
+
+  <!-- كل الكلام والتواريخ والصور بتتغير من الملف ده -->
+  <script src="data.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
