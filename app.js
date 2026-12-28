@@ -218,7 +218,7 @@
       })
       .map(function (item) { return item.moment; });
 
-    moments.forEach(function (moment) {
+    moments.forEach(function (moment, index) {
       var item = document.createElement("li");
       item.className = "moment reveal";
 
@@ -293,6 +293,8 @@
       if (moment.photo) {
         var figure = document.createElement("figure");
         figure.className = "moment-photo";
+        figure.id = "photo-" + index;
+
         var img = document.createElement("img");
         img.alt = moment.title || "صورة من حكايتنا";
         img.loading = "lazy";
@@ -308,6 +310,25 @@
         if (img.complete) framePhoto();
 
         figure.appendChild(img);
+
+        // زرار يفتح الصورة ويقفلها (الصورة مخفية في الأول)
+        var toggle = document.createElement("button");
+        toggle.type = "button";
+        toggle.className = "photo-toggle";
+        toggle.setAttribute("aria-expanded", "false");
+        toggle.setAttribute("aria-controls", figure.id);
+        toggle.innerHTML = ICON_CAMERA + '<span>شوف الصورة</span>';
+
+        var label = toggle.querySelector("span");
+
+        toggle.addEventListener("click", function () {
+          var open = figure.classList.toggle("is-open");
+          toggle.setAttribute("aria-expanded", open ? "true" : "false");
+          toggle.classList.toggle("is-open", open);
+          if (label) label.textContent = open ? "اقفلي الصورة" : "شوف الصورة";
+        });
+
+        card.appendChild(toggle);
         card.appendChild(figure);
       }
 

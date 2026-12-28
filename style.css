@@ -440,18 +440,52 @@ img { display: block; max-width: 100%; }
   color: var(--rose);
 }
 
-/* صورة جوه المحطة */
+/* صورة جوه المحطة — مخفية لحد ما تدوسي «شوف الصورة» */
 .moment-photo {
-  margin: 20px 0 0;
-  border-radius: 12px;
+  margin: 0;
+  max-height: 0;
+  opacity: 0;
+  padding: 0;
   overflow: hidden;
+  border-radius: 12px;
   background: var(--blush-soft);
+  transition: max-height 0.55s var(--ease), opacity 0.4s var(--ease),
+              margin-top 0.4s var(--ease), padding 0.4s var(--ease);
 }
+.moment-photo.is-open {
+  max-height: 780px;
+  opacity: 1;
+  margin-top: 18px;
+}
+
+/* زرار فتح الصورة */
+.photo-toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  margin-top: 16px;
+  padding: 9px 16px;
+  border: 1px solid rgba(168, 92, 99, 0.35);
+  border-radius: 100px;
+  background: var(--blush-soft);
+  color: var(--rose-deep);
+  font-family: var(--font-body);
+  font-size: 0.82rem;
+  font-weight: 600;
+  cursor: pointer;
+  transition: background 0.3s var(--ease), transform 0.3s var(--ease);
+}
+.photo-toggle svg { width: 15px; height: 15px; }
+.photo-toggle:hover { background: #fff; }
+.photo-toggle:active { transform: scale(0.97); }
+.photo-toggle.is-open { background: #fff; }
 
 /* صورة طولية: إطار أبيض رفيع وقصّة 4:5 والوش في النص */
 .moment-photo.is-portrait {
   width: min(100%, 232px);
   margin-inline: auto;
+}
+.moment-photo.is-portrait.is-open {
   padding: 7px 7px 9px;
   background: #fff;
   border-radius: 16px;
