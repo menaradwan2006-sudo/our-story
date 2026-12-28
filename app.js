@@ -490,8 +490,9 @@
       });
     }
 
-    // بنخلي الصف الأول ياخد مساحة أكبر لو فيه صور حقيقية
-    grid.classList.toggle("has-photos", localPhotos.length + fixed.length > 0);
+    // أول صورة بتاخد عرض أكبر لو العدد فردي، عشان ميسيبش فراغ في الشبكة
+    var total = localPhotos.length + fixed.length;
+    grid.classList.toggle("tidy-first", total % 2 === 1);
   }
 
   function nextOrder() {

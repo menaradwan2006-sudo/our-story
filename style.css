@@ -446,9 +446,12 @@ img { display: block; max-width: 100%; }
   aspect-ratio: 1 / 1;
 }
 
-.shot:nth-child(1) {
-  grid-column: span 2;
-  aspect-ratio: 4 / 3;
+/* أول صورة بتاخد عرض الشاشة لو عدد الصور فردي، عشان الشبكة تفضل مرتّبة */
+@media (max-width: 719px) {
+  .gallery.tidy-first .shot:nth-child(1) {
+    grid-column: span 2;
+    aspect-ratio: 4 / 3;
+  }
 }
 
 .shot img {
@@ -565,11 +568,6 @@ img { display: block; max-width: 100%; }
   .gallery {
     grid-template-columns: repeat(3, 1fr);
     gap: 18px;
-  }
-  .shot:nth-child(1) {
-    grid-column: span 2;
-    grid-row: span 2;
-    aspect-ratio: 1 / 1;
   }
 
   /* الخط الزمني بيتبادل يمين وشمال */
