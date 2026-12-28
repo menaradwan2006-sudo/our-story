@@ -421,6 +421,25 @@ img { display: block; max-width: 100%; }
   white-space: pre-line;
 }
 
+/* أكتر من جزء في نفس الكارت */
+.moment-parts {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.moment-part + .moment-part {
+  padding-block-start: 14px;
+  border-block-start: 1px solid var(--line);
+}
+
+.moment-part-label {
+  margin: 0 0 4px;
+  font-size: 0.78rem;
+  font-weight: 600;
+  color: var(--rose);
+}
+
 /* صورة جوه المحطة */
 .moment-photo {
   margin: 20px 0 0;

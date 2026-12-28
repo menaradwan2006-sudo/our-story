@@ -254,7 +254,36 @@
         card.appendChild(titleEl);
       }
 
-      if (moment.text) {
+      // الكارت ممكن يكون فيه أكتر من جزء (لحظتين في نفس اليوم مثلاً)
+      if (Array.isArray(moment.parts) && moment.parts.length) {
+        var partsWrap = document.createElement("div");
+        partsWrap.className = "moment-parts";
+
+        moment.parts.forEach(function (part) {
+          if (!part || (!part.text && !part.label)) return;
+
+          var partEl = document.createElement("div");
+          partEl.className = "moment-part";
+
+          if (part.label) {
+            var labelEl = document.createElement("p");
+            labelEl.className = "moment-part-label";
+            labelEl.textContent = part.label;
+            partEl.appendChild(labelEl);
+          }
+
+          if (part.text) {
+            var partText = document.createElement("p");
+            partText.className = "moment-text";
+            partText.textContent = part.text;
+            partEl.appendChild(partText);
+          }
+
+          partsWrap.appendChild(partEl);
+        });
+
+        card.appendChild(partsWrap);
+      } else if (moment.text) {
         var textEl = document.createElement("p");
         textEl.className = "moment-text";
         textEl.textContent = moment.text;
