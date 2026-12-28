@@ -161,12 +161,14 @@ img { display: block; max-width: 100%; }
   gap: 0.18em 0.32em;
 }
 
-.cover-names .amp {
-  font-family: var(--font-display);
-  font-style: italic;
-  font-size: 0.62em;
-  color: var(--gold);
-  transform: translateY(-0.12em);
+/* القلب اللي بين الاسمين */
+.cover-names .heart {
+  font-family: var(--font-body);
+  font-size: 0.44em;
+  line-height: 1;
+  color: var(--rose);
+  opacity: 0.85;
+  transform: translateY(-0.42em);
 }
 
 .ornament {
