@@ -632,6 +632,7 @@
   /* ---------- (7) الختام ---------- */
 
   function renderClosing() {
+    setText("nicknames", STORY.nicknames);
     setText("closing-text", STORY.closing);
     setText("closing-note", STORY.closingNote);
     setText("footer", STORY.footer);

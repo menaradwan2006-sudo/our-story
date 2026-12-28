@@ -513,6 +513,14 @@ img { display: block; max-width: 100%; }
     radial-gradient(90% 70% at 50% 0%, #fdf5f2 0%, transparent 70%);
 }
 
+.closing-names {
+  margin: 0 0 14px;
+  font-family: var(--font-display);
+  font-size: 1.15rem;
+  color: var(--gold);
+}
+.closing-names:empty { display: none; }
+
 .closing-text {
   margin: 0 auto 10px;
   max-width: 22ch;
