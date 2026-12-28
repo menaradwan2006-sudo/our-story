@@ -1,5 +1,6 @@
 /* ==========================================================
-   app.js — بيحط الكلام من data.js جوه الصفحة ويشغّل الحركة
+   app.js — بيحط الكلام من data.js جوه الصفحة، وبيشغّل الحركة،
+   وبيخزّن الصور اللي تضيفيها من الموبايل.
    ----------------------------------------------------------
    عادةً مش محتاجة تعدّلي الملف ده. كل حاجة بتتغير في data.js
    ========================================================== */
@@ -70,6 +71,21 @@
     '<path d="M4 8.5A2.5 2.5 0 0 1 6.5 6h1.2a2 2 0 0 0 1.7-1l.4-.7a1.4 1.4 0 0 1 1.2-.7h2a1.4 1.4 0 0 1 1.2.7l.4.7a2 2 0 0 0 1.7 1h1.2A2.5 2.5 0 0 1 20 8.5v8A2.5 2.5 0 0 1 17.5 19h-11A2.5 2.5 0 0 1 4 16.5v-8Z"/>' +
     '<circle cx="12" cy="12.4" r="3.1"/></svg>';
 
+  var ICON_PREV =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="m9 6 6 6-6 6"/></svg>';
+
+  var ICON_NEXT =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="m15 6-6 6 6 6"/></svg>';
+
+  var ICON_TRASH =
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" ' +
+    'stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">' +
+    '<path d="M4 7h16"/><path d="M9 7V5h6v2"/><path d="M6 7l1 12h10l1-12"/></svg>';
+
   /* ---------- (2) الغلاف ---------- */
 
   function renderCover() {
@@ -130,7 +146,7 @@
 
     if (dateEl) dateEl.textContent = formatDate(STORY.startDate);
     if (daysEl) daysEl.textContent = formatNumber(total);
-    if (unitEl) unitEl.textContent = total === 1 ? "يوم" : "يوم";
+    if (unitEl) unitEl.textContent = "يوم";
 
     // العدد بيطلع من صفر لحد الرقم الحقيقي أول ما القسم يبان
     if (!daysEl) return;
@@ -235,51 +251,377 @@
     });
   }
 
-  /* ---------- (5) الصور ---------- */
+  /* ---------- (5) مخزن الصور (IndexedDB) ----------
+     الصور اللي بتضيفيها من الصفحة بتتخزن في المتصفح نفسه،
+     عشان تفضل موجودة بعد ما تقفلي الصفحة وتفتحيها تاني.
+     -------------------------------------------------- */
 
-  function renderGallery() {
+  var DB_NAME = "our-story";
+  var STORE = "photos";
+  var dbPromise = null;
+  var memoryFallback = [];   // لو المتصفح رافض يخزّن
+  var usingMemory = false;
+
+  function openDB() {
+    if (dbPromise) return dbPromise;
+
+    dbPromise = new Promise(function (resolve, reject) {
+      if (!("indexedDB" in window)) {
+        reject(new Error("no-indexeddb"));
+        return;
+      }
+      var request = indexedDB.open(DB_NAME, 1);
+      request.onupgradeneeded = function () {
+        var db = request.result;
+        if (!db.objectStoreNames.contains(STORE)) {
+          db.createObjectStore(STORE, { keyPath: "id", autoIncrement: true });
+        }
+      };
+      request.onsuccess = function () { resolve(request.result); };
+      request.onerror = function () { reject(request.error); };
+    });
+
+    return dbPromise;
+  }
+
+  function dbAll() {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, "readonly");
+        var request = tx.objectStore(STORE).getAll();
+        request.onsuccess = function () { resolve(request.result || []); };
+        request.onerror = function () { reject(request.error); };
+      });
+    });
+  }
+
+  function dbPut(record) {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, "readwrite");
+        var request = tx.objectStore(STORE).put(record);
+        request.onsuccess = function () { resolve(request.result); };
+        request.onerror = function () { reject(request.error); };
+      });
+    });
+  }
+
+  function dbDelete(id) {
+    return openDB().then(function (db) {
+      return new Promise(function (resolve, reject) {
+        var tx = db.transaction(STORE, "readwrite");
+        var request = tx.objectStore(STORE).delete(id);
+        request.onsuccess = function () { resolve(); };
+        request.onerror = function () { reject(request.error); };
+      });
+    });
+  }
+
+  // بنقرا كل الصور المحفوظة مرتبة
+  function loadPhotos() {
+    return dbAll()
+      .then(function (rows) {
+        usingMemory = false;
+        return rows.sort(function (a, b) { return a.order - b.order; });
+      })
+      .catch(function () {
+        usingMemory = true;
+        return memoryFallback.slice().sort(function (a, b) { return a.order - b.order; });
+      });
+  }
+
+  // بنصغّر الصورة قبل الحفظ عشان التخزين ميتملّيش بسرعة
+  function compressImage(file) {
+    return new Promise(function (resolve, reject) {
+      var url = URL.createObjectURL(file);
+      var image = new Image();
+
+      image.onload = function () {
+        var max = 1600;
+        var width = image.naturalWidth;
+        var height = image.naturalHeight;
+
+        if (width > max || height > max) {
+          var scale = Math.min(max / width, max / height);
+          width = Math.round(width * scale);
+          height = Math.round(height * scale);
+        }
+
+        var canvas = document.createElement("canvas");
+        canvas.width = width;
+        canvas.height = height;
+        canvas.getContext("2d").drawImage(image, 0, 0, width, height);
+        URL.revokeObjectURL(url);
+
+        canvas.toBlob(
+          function (blob) { resolve(blob || file); },
+          "image/jpeg",
+          0.86
+        );
+      };
+
+      image.onerror = function () {
+        URL.revokeObjectURL(url);
+        reject(new Error("image-error"));
+      };
+
+      image.src = url;
+    });
+  }
+
+  /* ---------- (6) الصور ---------- */
+
+  var localPhotos = [];      // الصور اللي على الجهاز
+  var objectUrls = [];       // بنفضّيها كل مرة عشان الذاكرة
+
+  function buildShot(imageUrl, caption, options) {
+    var figure = document.createElement("figure");
+    figure.className = "shot reveal is-in";
+
+    var img = document.createElement("img");
+    img.src = imageUrl;
+    img.alt = caption || "صورة من حكايتنا";
+    img.loading = "lazy";
+    figure.appendChild(img);
+
+    if (caption) {
+      var captionEl = document.createElement("figcaption");
+      captionEl.className = "shot-caption";
+      captionEl.textContent = caption;
+      figure.appendChild(captionEl);
+    }
+
+    // أدوات الترتيب والمسح (للصور اللي على الجهاز بس)
+    if (options && options.editable) {
+      var tools = document.createElement("div");
+      tools.className = "shot-tools";
+
+      var prevBtn = document.createElement("button");
+      prevBtn.type = "button";
+      prevBtn.className = "tool";
+      prevBtn.innerHTML = ICON_PREV;
+      prevBtn.setAttribute("aria-label", "قدّمي الصورة");
+      prevBtn.disabled = options.index === 0;
+      prevBtn.addEventListener("click", function () { movePhoto(options.index, -1); });
+
+      var nextBtn = document.createElement("button");
+      nextBtn.type = "button";
+      nextBtn.className = "tool";
+      nextBtn.innerHTML = ICON_NEXT;
+      nextBtn.setAttribute("aria-label", "أخّري الصورة");
+      nextBtn.disabled = options.index === localPhotos.length - 1;
+      nextBtn.addEventListener("click", function () { movePhoto(options.index, 1); });
+
+      var delBtn = document.createElement("button");
+      delBtn.type = "button";
+      delBtn.className = "tool tool-del";
+      delBtn.innerHTML = ICON_TRASH;
+      delBtn.setAttribute("aria-label", "امسحي الصورة");
+      delBtn.addEventListener("click", function () { removePhoto(options.index); });
+
+      tools.appendChild(prevBtn);
+      tools.appendChild(nextBtn);
+      tools.appendChild(delBtn);
+      figure.appendChild(tools);
+
+      var badge = document.createElement("span");
+      badge.className = "shot-badge";
+      badge.textContent = "على الموبايل";
+      figure.appendChild(badge);
+    }
+
+    return figure;
+  }
+
+  function emptyShot(caption) {
+    var figure = document.createElement("figure");
+    figure.className = "shot reveal is-in";
+
+    var empty = document.createElement("div");
+    empty.className = "shot-empty";
+    empty.innerHTML = ICON_CAMERA;
+
+    var label = document.createElement("span");
+    label.textContent = "صورتكم هنا";
+    empty.appendChild(label);
+
+    figure.appendChild(empty);
+    return figure;
+  }
+
+  function renderGallery(animate) {
     setText("gallery-title", STORY.galleryTitle);
     setText("gallery-sub", STORY.gallerySub);
 
     var grid = pick("gallery");
     if (!grid) return;
+
+    // بنفضّي الروابط القديمة
+    objectUrls.forEach(function (url) { URL.revokeObjectURL(url); });
+    objectUrls = [];
     grid.innerHTML = "";
 
-    var photos = Array.isArray(STORY.photos) ? STORY.photos : [];
+    // (أ) الصور اللي على الجهاز
+    localPhotos.forEach(function (photo, index) {
+      var url = URL.createObjectURL(photo.blob);
+      objectUrls.push(url);
+      var shot = buildShot(url, "", { editable: true, index: index });
+      if (!animate) shot.classList.add("is-in");
+      grid.appendChild(shot);
+    });
 
-    photos.forEach(function (photo) {
-      var figure = document.createElement("figure");
-      figure.className = "shot reveal";
+    // (ب) صور من data.js
+    var fixed = (Array.isArray(STORY.photos) ? STORY.photos : []).filter(function (photo) {
+      return photo && photo.src;
+    });
 
-      if (photo && photo.src) {
-        var img = document.createElement("img");
-        img.src = photo.src;
-        img.alt = (photo && photo.caption) || "صورة من حكايتنا";
-        img.loading = "lazy";
-        figure.appendChild(img);
+    fixed.forEach(function (photo) {
+      var shot = buildShot(photo.src, photo.caption, null);
+      if (!animate) shot.classList.add("is-in");
+      grid.appendChild(shot);
+    });
 
-        if (photo.caption) {
-          var caption = document.createElement("figcaption");
-          caption.className = "shot-caption";
-          caption.textContent = photo.caption;
-          figure.appendChild(caption);
-        }
-      } else {
-        // مكان فاضي شيك لحد ما تحطي صورة
-        var empty = document.createElement("div");
-        empty.className = "shot-empty";
-        empty.innerHTML = ICON_CAMERA;
-        var label = document.createElement("span");
-        label.textContent = (photo && photo.caption) || "صورتكم هنا";
-        empty.appendChild(label);
-        figure.appendChild(empty);
+    // (ج) أماكن فاضية لحد ما تضيفي صور
+    if (localPhotos.length + fixed.length === 0) {
+      var placeholders = Array.isArray(STORY.photos) && STORY.photos.length
+        ? STORY.photos
+        : [{ caption: "صورتكم هنا" }, { caption: "صورتكم هنا" }, { caption: "صورتكم هنا" },
+           { caption: "صورتكم هنا" }, { caption: "صورتكم هنا" }, { caption: "صورتكم هنا" }];
+
+      placeholders.forEach(function (photo) {
+        var shot = emptyShot(photo && photo.caption);
+        if (!animate) shot.classList.add("is-in");
+        grid.appendChild(shot);
+      });
+    }
+
+    // بنخلي الصف الأول ياخد مساحة أكبر لو فيه صور حقيقية
+    grid.classList.toggle("has-photos", localPhotos.length + fixed.length > 0);
+  }
+
+  function nextOrder() {
+    return localPhotos.length
+      ? localPhotos[localPhotos.length - 1].order + 1
+      : 1;
+  }
+
+  function addPhotos(files) {
+    var list = Array.prototype.slice.call(files || []);
+    if (!list.length) return Promise.resolve(0);
+
+    var added = 0;
+
+    // بنضيفهم واحد ورا التاني عشان الترتيب يبقى زي ما اختارتيهم
+    var chain = Promise.resolve();
+
+    list.forEach(function (file) {
+      chain = chain.then(function () {
+        if (!file.type || file.type.indexOf("image/") !== 0) return;
+        return compressImage(file).then(function (blob) {
+          var record = { order: nextOrder(), blob: blob, type: "image/jpeg" };
+
+          if (usingMemory) {
+            record.id = "m" + Date.now() + "-" + added;
+            memoryFallback.push(record);
+            localPhotos.push(record);
+            added += 1;
+            renderGallery(true);
+            return;
+          }
+
+          return dbPut(record).then(function (id) {
+            record.id = id;
+            localPhotos.push(record);
+            added += 1;
+            renderGallery(true);
+          });
+        });
+      });
+    });
+
+    return chain.then(function () { return added; });
+  }
+
+  function movePhoto(index, direction) {
+    var target = index + direction;
+    if (target < 0 || target >= localPhotos.length) return;
+
+    var moved = localPhotos.splice(index, 1)[0];
+    localPhotos.splice(target, 0, moved);
+
+    // بنعيد ترقيم الكل ونحفظ
+    localPhotos.forEach(function (photo, i) {
+      photo.order = i + 1;
+      if (!usingMemory && typeof photo.id === "number") {
+        dbPut({ id: photo.id, order: photo.order, blob: photo.blob, type: photo.type });
       }
+    });
 
-      grid.appendChild(figure);
+    renderGallery(true);
+  }
+
+  function removePhoto(index) {
+    var photo = localPhotos[index];
+    if (!photo) return;
+
+    var ok = window.confirm("تمسحي الصورة دي؟");
+    if (!ok) return;
+
+    localPhotos.splice(index, 1);
+
+    if (usingMemory) {
+      memoryFallback = localPhotos.slice();
+    } else if (typeof photo.id === "number") {
+      dbDelete(photo.id);
+    }
+
+    localPhotos.forEach(function (item, i) {
+      item.order = i + 1;
+      if (!usingMemory && typeof item.id === "number") {
+        dbPut({ id: item.id, order: item.order, blob: item.blob, type: item.type });
+      }
+    });
+
+    renderGallery(true);
+  }
+
+  function setupPhotoAdd() {
+    var button = pick("add-photos");
+    var input = pick("photo-input");
+    var hint = pick("photo-hint");
+
+    if (!button || !input) return;
+
+    button.addEventListener("click", function () { input.click(); });
+
+    input.addEventListener("change", function (event) {
+      var files = event.target.files;
+      if (!files || !files.length) return;
+
+      button.disabled = true;
+      var label = button.querySelector("span");
+      var original = label ? label.textContent : "";
+      if (label) label.textContent = "بنجهّز الصور…";
+
+      addPhotos(files).then(function (count) {
+        input.value = "";
+        button.disabled = false;
+        if (label) label.textContent = original;
+
+        if (usingMemory && hint) {
+          hint.textContent = "المتصفح رافض يخزّن الصور هنا (ممكن تكوني في وضع التصفح المتخفي)، فالصور هتختفي لما تقفلي الصفحة.";
+        } else if (count === 0 && hint) {
+          hint.textContent = "الملفات دي مش صور. اختاري صور من الاستوديو أو الكاميرا.";
+        }
+      }).catch(function () {
+        button.disabled = false;
+        if (label) label.textContent = original;
+        if (hint) hint.textContent = "حصلت مشكلة في إضافة الصور. جرّبي تاني.";
+      });
     });
   }
 
-  /* ---------- (6) الختام ---------- */
+  /* ---------- (7) الختام ---------- */
 
   function renderClosing() {
     setText("closing-text", STORY.closing);
@@ -287,10 +629,10 @@
     setText("footer", STORY.footer);
   }
 
-  /* ---------- (7) الحركة عند النزول ---------- */
+  /* ---------- (8) الحركة عند النزول ---------- */
 
   function setupReveal() {
-    var items = document.querySelectorAll(".reveal");
+    var items = document.querySelectorAll(".reveal:not(.is-in)");
 
     if (!("IntersectionObserver" in window)) {
       items.forEach(function (item) { item.classList.add("is-in"); });
@@ -312,7 +654,7 @@
     });
   }
 
-  /* ---------- (8) شريط التقدم + حركة الغلاف ---------- */
+  /* ---------- (9) شريط التقدم + حركة الغلاف ---------- */
 
   function setupScroll() {
     var bar = document.createElement("div");
@@ -347,7 +689,7 @@
     onScroll();
   }
 
-  /* ---------- (9) التشغيل ---------- */
+  /* ---------- (10) التشغيل ---------- */
 
   function start() {
     if (typeof STORY === "undefined") {
@@ -360,10 +702,18 @@
     renderCover();
     renderCounter();
     renderTimeline();
-    renderGallery();
     renderClosing();
     setupReveal();
     setupScroll();
+    setupPhotoAdd();
+
+    // الصور بتتحمّل بعدين لأنها من المخزن
+    loadPhotos().then(function (photos) {
+      localPhotos = photos;
+      renderGallery(false);
+    }).catch(function () {
+      renderGallery(false);
+    });
   }
 
   if (document.readyState === "loading") {

@@ -596,3 +596,85 @@ img { display: block; max-width: 100%; }
   .reveal { opacity: 1; transform: none; }
   .spark { display: none; }
 }
+
+/* ---------- (12) إضافة الصور ---------- */
+.photo-add {
+  margin-top: 26px;
+  text-align: center;
+}
+
+.btn-add {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 9px;
+  padding: 14px 26px;
+  border: 1px solid rgba(168, 92, 99, 0.4);
+  border-radius: 100px;
+  background: var(--paper);
+  color: var(--rose-deep);
+  font-family: var(--font-body);
+  font-size: 0.95rem;
+  font-weight: 600;
+  cursor: pointer;
+  box-shadow: 0 14px 30px -22px rgba(60, 40, 38, 0.6);
+  transition: transform 0.35s var(--ease), box-shadow 0.35s var(--ease), background 0.35s var(--ease);
+}
+.btn-add svg { width: 18px; height: 18px; }
+.btn-add:hover { background: #fff; transform: translateY(-2px); box-shadow: 0 20px 34px -24px rgba(60, 40, 38, 0.65); }
+.btn-add:active { transform: translateY(0) scale(0.98); }
+.btn-add[disabled] { opacity: 0.55; cursor: default; transform: none; }
+
+.photo-hint {
+  margin: 14px auto 0;
+  max-width: 34ch;
+  font-size: 0.76rem;
+  font-weight: 300;
+  line-height: 1.8;
+  color: var(--ink-faint);
+}
+
+/* أدوات الصورة: ترتيب ومسح */
+.shot-tools {
+  position: absolute;
+  inset-block-start: 8px;
+  inset-inline-start: 8px;
+  display: flex;
+  gap: 5px;
+  z-index: 3;
+}
+
+.tool {
+  width: 32px;
+  height: 32px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.92);
+  color: var(--rose-deep);
+  cursor: pointer;
+  box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.6);
+  transition: background 0.25s var(--ease), transform 0.25s var(--ease);
+}
+.tool svg { width: 15px; height: 15px; }
+.tool:hover { background: #fff; transform: scale(1.06); }
+.tool:active { transform: scale(0.94); }
+.tool-del { color: #b3261e; }
+.tool[disabled] { opacity: 0.35; cursor: default; }
+
+/* علامة إن الصورة محفوظة على الجهاز */
+.shot-badge {
+  position: absolute;
+  inset-block-end: 8px;
+  inset-inline-start: 10px;
+  padding: 2px 9px;
+  border-radius: 100px;
+  background: rgba(255, 255, 255, 0.86);
+  color: var(--ink-soft);
+  font-size: 0.62rem;
+  font-weight: 600;
+  z-index: 3;
+}

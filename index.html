@@ -86,6 +86,22 @@
       </div>
 
       <div class="gallery" data-gallery></div>
+
+      <!-- إضافة الصور من الموبايل -->
+      <div class="photo-add">
+        <button type="button" class="btn-add" data-add-photos>
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M12 5v14"/><path d="M5 12h14"/>
+          </svg>
+          <span>أضيفي صور</span>
+        </button>
+
+        <input type="file" accept="image/*" multiple hidden data-photo-input>
+
+        <p class="photo-hint" data-photo-hint>
+          اختاري كذا صورة مرة واحدة. الصور بتتحفظ على الموبايل ده، وبتفضل موجودة لما ترجعي تفتحي الصفحة.
+        </p>
+      </div>
     </section>
 
     <!-- الختام -->
