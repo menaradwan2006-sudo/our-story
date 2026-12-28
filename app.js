@@ -204,7 +204,19 @@
     if (!list) return;
     list.innerHTML = "";
 
-    var moments = Array.isArray(STORY.memories) ? STORY.memories : [];
+    // المحطات بتترتب بالتاريخ: اللي عليها تاريخ الأول (من الأقدم للأحدث)،
+    // واللي من غير تاريخ بيفضل بعدهم بنفس الترتيب اللي مكتوب في data.js
+    var moments = (Array.isArray(STORY.memories) ? STORY.memories : [])
+      .map(function (moment, index) { return { moment: moment, index: index }; })
+      .sort(function (a, b) {
+        var dateA = parseDate(a.moment.date);
+        var dateB = parseDate(b.moment.date);
+        if (dateA && dateB) return dateA - dateB;
+        if (dateA) return -1;
+        if (dateB) return 1;
+        return a.index - b.index;
+      })
+      .map(function (item) { return item.moment; });
 
     moments.forEach(function (moment) {
       var item = document.createElement("li");
